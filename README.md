@@ -66,7 +66,7 @@ app/        アプリとパッケージ（pnpm workspaces）
               vault-engine（開発用コアの参照実装）、crypto-vectors、design-tokens
   shared/     Public Suffix List など、複数の成果物で使うデータ
 platform/   インフラ（Docker Compose、Caddy、バックアップ、運用スクリプト、secrets / env）
-docs/       spec.md（仕様）、spec-review.md（v0.4 の決定）、runbook.md（運用）、architecture.md（構成）
+docs/       spec.md（仕様）、spec-review.md（v0.4 の決定）、runbook.md（運用）、architecture.md（構成）、tasks/（残タスク）
 scripts/    リポジトリ全体の検査（禁止パッケージの検出）
 ```
 
@@ -157,6 +157,7 @@ platform/scripts/invite.sh prod create --expires-in 7d
 | [docs/spec-review.md](docs/spec-review.md) | v0.4 の決定、実装時の解釈、VaultCore 契約の追加 |
 | [docs/architecture.md](docs/architecture.md) | 構成図、依存関係、信頼の境界、主要な流れ、テスト戦略 |
 | [docs/runbook.md](docs/runbook.md) | 本番の運用（初回デプロイ、バックアップと復元、更新、インシデント対応） |
+| [docs/tasks/task.md](docs/tasks/task.md) | 残タスク（マイルストーンの残り、ネイティブの段階、手作業の確認、配布の準備） |
 | [platform/README.md](platform/README.md) | Docker 構成の詳細 |
 | [app/server/README.md](app/server/README.md) | サーバーの環境変数、CLI、ログ方針 |
 | [app/extension/README.md](app/extension/README.md) | ブラウザ拡張の構成とテスト |
