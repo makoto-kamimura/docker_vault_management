@@ -1,0 +1,49 @@
+name: 不具合の報告
+description: 動きがおかしい・エラーになる・表示が崩れる
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        報告ありがとうございます。**脆弱性（ほかの人のデータが見える、ログインを通り抜けられる など）は、ここに書かずに**、リポジトリの Security → Report a vulnerability から非公開で送ってください。
+        パスワード・メールアドレス・個人の情報は書かないでください。
+  - type: dropdown
+    id: area
+    attributes:
+      label: どこで起きましたか
+      options:
+        - モバイルアプリ
+        - ブラウザ拡張
+        - 同期サーバー
+        - そのほか
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: 起きたこと
+      description: 画面に出たメッセージがあれば、そのまま書いてください。
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 手順
+      description: どの画面で、何をしたら起きたか。
+      placeholder: |
+        1. 〇〇の画面を開く
+        2. 〇〇を押す
+        3. 〇〇と表示される
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 本来はどうなるはずでしたか
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: 使った環境
+      placeholder: 例）iPhone 16・iOS 26・Safari／Windows 11・Chrome

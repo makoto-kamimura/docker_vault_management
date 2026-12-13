@@ -157,11 +157,18 @@ platform/scripts/invite.sh prod create --expires-in 7d
 | [docs/spec-review.md](docs/spec-review.md) | v0.4 の決定、実装時の解釈、VaultCore 契約の追加 |
 | [docs/architecture.md](docs/architecture.md) | 構成図、依存関係、信頼の境界、主要な流れ、テスト戦略 |
 | [docs/runbook.md](docs/runbook.md) | 本番の運用（初回デプロイ、バックアップと復元、更新、インシデント対応） |
+| [docs/automation/](docs/automation/README.md) | 不具合・要望の Issue を Claude Code のルーティンに対応させる手順（運用者が変える。AI の PR では変えられない） |
 | [platform/README.md](platform/README.md) | Docker 構成の詳細 |
 | [app/server/README.md](app/server/README.md) | サーバーの環境変数、CLI、ログ方針 |
 | [app/extension/README.md](app/extension/README.md) | ブラウザ拡張の構成とテスト |
 | [app/mobile/README.md](app/mobile/README.md) | スマホアプリの構成と環境フラグ |
 | [app/packages/crypto-vectors/README.md](app/packages/crypto-vectors/README.md) | 暗号テストベクタの形式 |
+
+## 不具合・要望と CI
+
+すべての PR と `main` への push で、GitHub Actions の CI（`.github/workflows/ci.yml`）が動く：`pnpm lint`（Biome）・`pnpm check:deps`（禁止した依存）・`pnpm typecheck`・`pnpm test`（全パッケージ）。AI エージェントの PR（ブランチ `claude/`）には `automation-guard`（`automation-guard.yml`）も動き、暗号・鍵・認証・スキーマ・依存・`platform/`・`.github/`・`docs/automation/` などに触れていたら落とす。**PR は CI が通ってからマージする。**
+
+不具合・要望は GitHub の Issue で受け付ける（`.github/ISSUE_TEMPLATE/` のテンプレートを使う）。運用者が Issue にラベル `ai-fix` を付けるか、所有者が自分で Issue を立てると、Claude Code のルーティンが内容を分析し、仕様と違う動作や仕様にない要望なら修正の下書きの PR を作る（仕様どおりの動作などはコメントで答える）。マージは運用者が行う。手順は [docs/automation/](docs/automation/README.md) にある。脆弱性は Issue に書かず、GitHub の非公開の報告（Security → Report a vulnerability）で送ってほしい（ルーティンは脆弱性と読める Issue には何も書かない）。
 
 ## ライセンス
 
