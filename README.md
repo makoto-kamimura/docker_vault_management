@@ -66,7 +66,7 @@ app/        アプリとパッケージ（pnpm workspaces）
               vault-engine（開発用コアの参照実装）、crypto-vectors、design-tokens
   shared/     Public Suffix List など、複数の成果物で使うデータ
 platform/   インフラ（Docker Compose、Caddy、バックアップ、運用スクリプト、secrets / env）
-docs/       spec.md（仕様）、spec-review.md（v0.4 の決定）、runbook.md（運用）、architecture.md（構成）
+docs/       spec.md（仕様）、spec-review.md（v0.4 の決定）、runbook.md（運用）、architecture.md（構成）、tasks/（残タスク。task.md は git 管理外）
 scripts/    リポジトリ全体の検査（禁止パッケージの検出）
 ```
 

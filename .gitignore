@@ -26,3 +26,6 @@ GoogleService-Info.plist
 .output/
 .wxt/
 web-ext.config.ts
+
+# 残タスクの一覧はローカル管理（git 管理外）
+docs/tasks/task.md
