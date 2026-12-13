@@ -1,0 +1,37 @@
+name: 要望
+description: こういう機能・動きがほしい
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        要望ありがとうございます。仕様（README）に合うものから取り入れます。
+  - type: dropdown
+    id: area
+    attributes:
+      label: どこについての要望ですか
+      options:
+        - モバイルアプリ
+        - ブラウザ拡張
+        - 同期サーバー
+        - そのほか
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: 困っていること
+      description: いまのアプリで、何がしにくいか。
+    validations:
+      required: true
+  - type: textarea
+    id: wish
+    attributes:
+      label: ほしい動き
+      description: どの画面で、どうなってほしいか。
+    validations:
+      required: true
+  - type: textarea
+    id: alternative
+    attributes:
+      label: いまはどうしているか（任意）
