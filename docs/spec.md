@@ -2214,7 +2214,9 @@ async function syncOnce() {
 ### 16.1 `apps/mobile/app.config.js`
 
 ```js
-const BUNDLE_ID = 'com.example.localvault'; // §19 Q8 で確定
+// バンドル ID・Team ID・プッシュの有無はビルド時の環境変数で渡す（LV_BUNDLE_ID・LV_APPLE_TEAM_ID・
+// LV_IOS_PUSH。docs/spec-review.md §3、app/mobile/README.md）。下は値を埋めた形の例
+const BUNDLE_ID = 'com.example.localvault';
 
 module.exports = {
   expo: {
@@ -2405,7 +2407,7 @@ module.exports = {
 | Q5 | PC で項目の追加・編集を許可するか？ | 初版では許可しない | 拡張の開発量と、PC が書き込める権限を持つことのリスク |
 | Q6 | サーバーを使わない「ローカルのみモード」を残すか？ | 初版では残さない | 初期設定と同期まわりの分岐が増える |
 | Q7 | 配布方法は？（App Store・Google Play・Chrome ウェブストア限定公開／TestFlight・内部テストのみ） | ― | 署名の設定、ストア審査、Android のパッケージ可視性の方針 |
-| Q8 | アプリ名、バンドル ID、Apple の Team ID、Firebase プロジェクト（FCM 用）は？ | 仮：LocalVault / `com.example.localvault` | 設定ファイル、entitlement、プッシュ通知 |
+| Q8 | アプリ名、Firebase プロジェクト（FCM 用）は？（バンドル ID と Team ID はビルド時の環境変数で渡すことに決定。`docs/spec-review.md` §3） | 仮：LocalVault | 設定ファイル、プッシュ通知 |
 | Q9 | Android で信頼するブラウザの許可リストは？ | Chrome、Firefox、Edge、Samsung Internet、Brave、DuckDuckGo | Android の Web 照合 |
 | Q10 | Google のサービスがない Android 端末（FCM が使えない）に対応するか？ | 対応しない（アプリを開けばリクエストを確認できる） | 通知の仕組みを別途用意する必要があるか |
 | Q11 | スマホの自動ロックとクリップボード消去の既定値は？ | 1 分／60 秒 | 使い勝手 |
