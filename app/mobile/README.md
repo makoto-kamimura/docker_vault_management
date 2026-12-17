@@ -27,6 +27,34 @@ Android のビルドは対象外です（JDK / Android SDK 前提）。ネイテ
 | `EXPO_PUBLIC_LV_FAKE_CORE=1` | メモリ上の `FakeVaultCore` と簡易ダミーサーバーを使う。画面確認用（暗号は行わない）                        |
 | `EXPO_PUBLIC_LV_DEV_CORE=1`  | 開発用 VaultCore（`native/dev/createDevVaultCore.ts`。`@localvault/vault-engine` を noble 実装で動かす。鍵の保管は安全ではない開発用の模擬） |
 
+## ビルド時の設定（実機に入れるとき）
+
+`expo prebuild` / `expo run:ios` が `app.config.ts` で読む値です。シェルか `app/mobile/.env`（git 管理外）に置きます。`EXPO_PUBLIC_` ではないので、アプリのバンドルには入りません。
+
+| 変数               | 意味                                                                                                                         |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| `LV_BUNDLE_ID`     | バンドル ID。Apple 側で重複できないので、実機に入れるときは自分のものを指定する（既定は仮の `com.example.localvault`）。Android のパッケージ名は、これの `-` を `_` にしたもの |
+| `LV_APPLE_TEAM_ID` | 署名に使う Team ID（10 文字）。Xcode のプロジェクトに書き込まれ、`prebuild --clean` のあとも署名の設定が残る                   |
+| `LV_IOS_PUSH=0`    | プッシュ通知の entitlement（`aps-environment`）を付けない。無料の Apple ID（Personal Team）はこれを署名できないため            |
+
+### 無料の Apple ID（Personal Team）で実機に入れる
+
+```sh
+cd app/mobile
+cat > .env <<'EOF'
+LV_BUNDLE_ID=<逆順のドメイン>.localvault
+LV_APPLE_TEAM_ID=<Personal Team の Team ID>
+LV_IOS_PUSH=0
+EOF
+npx expo prebuild --platform ios --clean
+npx expo run:ios --device
+```
+
+- Team ID は、Xcode の Settings → Accounts で Apple ID を追加すると作られる Personal Team のものです（Xcode で一度署名すれば、キーチェーンアクセスの「Apple Development」証明書の「組織単位」でも確かめられます）。
+- 署名は 7 日で切れます。切れたら同じ Mac から入れ直します（データとキーチェーンは残ります）。端末は 3 台まで、App ID は 7 日間に 10 個までです。
+- プッシュ通知が届かないので、PC の解錠の承認はスマホでアプリを開いて行います（仕様 §13.7、AC-35）。
+- のちに有料の Apple Developer Program に移ると Team ID が変わり、それまでのキーチェーンと Secure Enclave の鍵が読めなくなります。その場合は、マスターパスワードかリカバリーキーで端末を登録し直します。
+
 `VaultCore` の解決順（`src/native/VaultCore.ts`）：ネイティブモジュール `LocalVaultCore` → 上記フラグ（`__DEV__` のみ）→ エラー。
 `http://localhost` などは開発ビルド（`__DEV__`）に限り受け付けます（§5.11 / G11）。本番は https のみ。
 

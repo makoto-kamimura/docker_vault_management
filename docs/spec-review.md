@@ -85,6 +85,8 @@ FR-12 のカウンタは本体アプリとオートフィル拡張／認証 Acti
 - Node.js は 22 ではなく **24 LTS**（22 は 2027-04 に保守期間が終わる）。
 - リポジトリ構成は `app/`（mobile、extension、server、packages/*、shared）と `platform/`（docker、env、scripts、secrets）。`packages/core` は暗号・レコード・Seal・照合の TypeScript 参照実装で、拡張と開発用 VaultCore が使う。
 - expo-router の画面は `app/mobile/src/app/` に置く。
+- iOS は当面、無料の Apple ID（Personal Team）で実機に入れる。プッシュ通知の entitlement は付けず（`LV_IOS_PUSH=0`）、PC の承認はアプリを開いて行う（§13.7、AC-35）。オートフィル資格情報プロバイダ・App Groups・Keychain Access Groups を Personal Team で署名できるかは Xcode で確かめ、できなければ無料の間はオートフィルなしで使う。
+- バンドル ID と Team ID は、ビルド時の環境変数（`LV_BUNDLE_ID`・`LV_APPLE_TEAM_ID`）で渡す。追跡するファイルには仮の値だけを置く。Android のパッケージ名は、バンドル ID の `-` を `_` にしたもの。
 - 新ルート：`/revoked`、`/settings/help`、`/settings/trusted-browsers`、`/settings/server`、`/settings/security-log`、`/settings/backup/csv`。
 
 ## 4. 範囲外（変更しない）
