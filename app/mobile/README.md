@@ -3,7 +3,17 @@
 LocalVault 本体アプリ（Expo SDK 58 / React Native 0.88、New Architecture、expo-router、TypeScript strict）。
 仕様 §14 の全画面（初期設定、ロック解除、項目、パスワード生成、ゴミ箱、PC の承認、端末、設定、アカウント、
 復旧コード、バックアップ、CSV 取り込み、セキュリティ履歴、ヘルプ）を実装済みです。
-VaultCore のネイティブ実装（Swift / Kotlin）は次の段階で作ります。それまでは開発用コア（下記）で動かします。
+VaultCore の iOS ネイティブ実装は `modules/vault-kit`（純 Swift の VaultKit：暗号・保存・同期のエンジン）と
+`modules/vault-core`（Expo モジュール `LocalVaultCore`：Keychain、Face ID、クリップボード、ライフサイクル）にあります。
+ネイティブモジュールがあればそれを使い、なければ開発ビルドに限って開発用コア（下記）で動きます。Android（Kotlin）は未実装です。
+自分の iPhone に入れる手順は [runbook の第 13 章](../../docs/runbook.md#13-iphone-にアプリを入れる無料の-apple-id) を参照してください。
+
+VaultKit のテスト（crypto-vectors、TS 参照実装との差分テスト、エンジンのシナリオ）：
+
+```sh
+pnpm --filter @localvault/mobile test:native     # swift test（シミュレーター不要）
+pnpm --filter @localvault/mobile parity:core     # 差分テストの fixture を TS から再生成
+```
 
 ## 動かし方
 
@@ -18,7 +28,7 @@ npx expo prebuild --platform ios --clean
 EXPO_PUBLIC_LV_FAKE_CORE=1 npx expo run:ios   # シミュレーターで画面だけ確認（サーバー不要）
 ```
 
-Android のビルドは対象外です（JDK / Android SDK 前提）。ネイティブの VaultCore モジュール（Swift / Kotlin）は未実装です。
+Android のビルドは対象外です（JDK / Android SDK 前提）。Android の VaultCore（Kotlin）は未実装です。
 
 ## 環境フラグ（開発ビルドのみ有効）
 
@@ -47,10 +57,18 @@ LV_APPLE_TEAM_ID=<Personal Team の Team ID>
 LV_IOS_PUSH=0
 EOF
 npx expo prebuild --platform ios --clean
-npx expo run:ios --device
+
+# 初回だけ：Apple に iPhone とバンドル ID を登録させ、署名用のプロファイルを作る
+# （expo run:ios は -allowProvisioningUpdates を付けないので、初回は "No profiles for ..." で止まる）
+xcodebuild -workspace ios/LocalVault.xcworkspace -scheme LocalVault -configuration Release \
+  -destination 'platform=iOS,name=<iPhone の名前>' -allowProvisioningUpdates build
+
+npx expo run:ios --device --configuration Release   # JS を同梱。Mac の Metro なしで動く
 ```
 
-- Team ID は、Xcode の Settings → Accounts で Apple ID を追加すると作られる Personal Team のものです（Xcode で一度署名すれば、キーチェーンアクセスの「Apple Development」証明書の「組織単位」でも確かめられます）。
+- Team ID は、Xcode の Settings → Accounts で Apple ID を追加すると作られる Personal Team のものです。`defaults read com.apple.dt.Xcode IDEProvisioningTeamByIdentifier | grep teamID` で読めます（Xcode で一度署名すれば、キーチェーンアクセスの「Apple Development」証明書の「組織単位」でも確かめられます）。
+- iPhone の「デベロッパモード」の項目は、一度 Xcode にケーブルでつなぐまで設定に出ません。初回はケーブルでつなぎ、項目が出たらオンにして再起動します。
+- Release ビルドはネイティブの VaultCore（Keychain、Face ID）で動きます。開発ビルド（`--configuration` なし）は Metro から JS を読むので、Mac と同じネットワークで `npx expo start --dev-client` が必要です。
 - 署名は 7 日で切れます。切れたら同じ Mac から入れ直します（データとキーチェーンは残ります）。端末は 3 台まで、App ID は 7 日間に 10 個までです。
 - プッシュ通知が届かないので、PC の解錠の承認はスマホでアプリを開いて行います（仕様 §13.7、AC-35）。
 - のちに有料の Apple Developer Program に移ると Team ID が変わり、それまでのキーチェーンと Secure Enclave の鍵が読めなくなります。その場合は、マスターパスワードかリカバリーキーで端末を登録し直します。
