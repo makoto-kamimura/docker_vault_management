@@ -255,7 +255,7 @@ export const ja = {
     '他のアプリやブラウザのログイン画面で、保存した情報を入力できるようにします。',
   'setup.autofill.status.on': '有効',
   'setup.autofill.status.off': '未設定',
-  'setup.autofill.status.unsupported': 'この端末は未対応です',
+  'setup.autofill.status.unsupported': 'このアプリのビルドには含まれていません',
   'setup.autofill.enable': '設定を開く',
   'setup.autofill.ios.step1': '設定アプリを開く',
   'setup.autofill.ios.step2': '「一般」→「自動入力とパスワード」を選ぶ',

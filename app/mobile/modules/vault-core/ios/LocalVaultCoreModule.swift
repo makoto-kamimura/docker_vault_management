@@ -4,7 +4,9 @@
 // `{"ok":true,"value":...}` or `{"ok":false,"code":"E_...","message":"...","details":{...}}`.
 // Text in both directions keeps key order intact (the admin signature covers the exact body).
 // The module also owns the app lifecycle hooks: auto-lock (FR-11) and the privacy cover shown
-// while the app is in the app switcher.
+// while the app is in the app switcher, and keeps the AutoFill Identity Store in step (§10.4).
+// getAutofillStatus / requestEnableAutofill are answered here (AuthenticationServices), not by
+// the platform-neutral engine.
 import ExpoModulesCore
 import UIKit
 import VaultKit
@@ -49,6 +51,7 @@ public final class LocalVaultCoreModule: Module {
       Task {
         await e.setListener { [weak self] name, payload in
           self?.sendEvent(name, (payload.anyValue as? [String: Any]) ?? [:])
+          Self.autofillFollow(e, name, payload)
         }
       }
     } catch {
@@ -76,7 +79,23 @@ public final class LocalVaultCoreModule: Module {
       return Self.failure("E_IO", initError ?? "VaultCore is not available", nil)
     }
     do {
+      let method = (try? JSONValue.parse(Array(json.utf8)))?["method"]?.stringValue
+      switch method {
+      case "getAutofillStatus":
+        return #"{"ok":true,"value":"# + (await AutofillBridge.status()).stringify() + "}"
+      case "requestEnableAutofill":
+        let ok = await AutofillBridge.requestEnable()
+        if ok { await AutofillBridge.sync(engine) }
+        return #"{"ok":true,"value":"# + JSONValue.bool(ok).stringify() + "}"
+      default:
+        break
+      }
       let value = try await engine.dispatch(json: json)
+      switch method {
+      case "updateSettings": Task { await AutofillBridge.sync(engine) }
+      case "wipeLocal", "markRevoked": Task { await AutofillBridge.clear() }
+      default: break
+      }
       return #"{"ok":true,"value":"# + value + "}"
     } catch let e as VaultCoreError {
       var details: [(String, JSONValue)] = []
@@ -90,6 +109,23 @@ public final class LocalVaultCoreModule: Module {
       return Self.failure("E_CORRUPTED", "decryption failed", nil)
     } catch {
       return Self.failure("E_IO", "unexpected error", nil)
+    }
+  }
+
+  /// §10.4 timing: after the vault changes and on unlocking (the first unlock after AutoFill was
+  /// turned on registers everything); the store is emptied when the account leaves the device.
+  private static func autofillFollow(_ engine: VaultEngine, _ name: String, _ payload: JSONValue) {
+    switch name {
+    case "onVaultChanged":
+      Task { await AutofillBridge.sync(engine) }
+    case "onLockStateChange":
+      switch payload["state"]?.stringValue {
+      case "unlocked": Task { await AutofillBridge.sync(engine) }
+      case "uninitialized": Task { await AutofillBridge.clear() }
+      default: break
+      }
+    default:
+      break
     }
   }
 

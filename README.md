@@ -26,7 +26,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| ステータス | **開発中**（サーバー・基盤・ブラウザ拡張と、iOS のネイティブコアで動くスマホ本体まで実装済み。Android のネイティブコアとオートフィルは次の段階。[現在の状態](#現在の状態)） |
+| ステータス | **開発中**（サーバー・基盤・ブラウザ拡張と、iOS のネイティブコアで動くスマホ本体まで実装済み。iOS のオートフィル拡張は実装済み（有料の Apple Developer Program が必要。実機での確認は未了）。Android のネイティブコアとオートフィルは次の段階。[現在の状態](#現在の状態)） |
 | 作成者 | **Makoto Kamimura** — [@makoto-kamimura](https://github.com/makoto-kamimura) |
 | ライセンス | [MIT](LICENSE) |
 
@@ -34,7 +34,7 @@
 
 - **スマホ本体アプリ**：項目の作成・編集・削除、ゴミ箱、パスワード生成、コピー（自動消去）、CSV の取り込み、バックアップ（`.lvbackup`）。iOS ではアプリ切り替え時の目隠しと、バックグラウンド時間による自動ロックをネイティブで行う
 - **ロック解除**：マスターパスワード、生体認証（端末の範囲内）、試行回数の制限
-- **オートフィル**：iOS 拡張と Android サービス（M4 / M5、実装は次の段階）
+- **オートフィル**：iOS 拡張（M4。キーボード上の候補、一覧からの入力、iOS 18 のテキスト挿入。`LV_IOS_AUTOFILL=1` でビルドし、有料の Apple Developer Program が必要）と Android サービス（M5、実装は次の段階）
 - **PC（ブラウザ拡張）**：Chrome / Edge の読み取り専用クライアント。スマホとのペアリング後、解錠はスマホの承認で行う
 - **端末管理**：承認端末の追加・解除、鍵の更新、サインアウト、セキュリティログ
 - **復旧**：復旧コード（オプション）と、待機時間を置いた復元
@@ -50,7 +50,7 @@
 | 基盤（`platform/`） | 本番・開発の Compose、Caddy（TLS）、日次バックアップ、運用スクリプト | 本番ホストでの初回デプロイ確認（[runbook](docs/runbook.md)） |
 | ブラウザ拡張（`app/extension`） | MV3 の拡張（ペアリング、解錠、同期、照合、候補表示と入力、コピー）。テストページあり | 実ブラウザでの手動確認、配布準備 |
 | スマホ本体（`app/mobile`） | 初期設定、ロック解除、項目、承認、端末、設定、復旧コードの画面。iOS はネイティブ VaultCore（Swift の VaultKit と Expo モジュール `LocalVaultCore`。Keychain、Face ID、クリップボード）で動作し、実機で確認済み | Android のネイティブ VaultCore（Kotlin。M5 と合わせて） |
-| iOS オートフィル | 初期設定の案内画面のみ。拡張本体は未着手 | M4（ネイティブ、VaultKit 共有） |
+| iOS オートフィル | 拡張（`app/mobile/targets/autofill`。VaultKit を共有、App Group と共有 Keychain で本体の保管庫を読む）、Identity Store の同期、有効化の誘導。単体テストとシミュレーター用のビルドまで確認 | 有料の Apple Developer Program で実機（Safari）での通し確認。無料の Apple ID はオートフィルの権限を署名できない |
 | Android オートフィル | 初期設定の案内画面のみ。サービス本体は未着手 | M5（ネイティブ、AutofillService） |
 
 マイルストーンの定義は [仕様 §18](docs/spec.md) にあります。iOS のネイティブモジュール（`app/mobile/modules/vault-kit`、`vault-core`）は実装済みで、Android（Kotlin）は次の段階です。それまで Android のアプリは開発ビルドで開発用コアを使って動きます。暗号結果の一致は `app/packages/crypto-vectors` のテストベクタと、TS の参照実装との差分テストで確認します。

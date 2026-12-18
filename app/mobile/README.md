@@ -46,6 +46,7 @@ Android のビルドは対象外です（JDK / Android SDK 前提）。Android �
 | `LV_BUNDLE_ID`     | バンドル ID。Apple 側で重複できないので、実機に入れるときは自分のものを指定する（既定は仮の `com.example.localvault`）。Android のパッケージ名は、これの `-` を `_` にしたもの |
 | `LV_APPLE_TEAM_ID` | 署名に使う Team ID（10 文字）。Xcode のプロジェクトに書き込まれ、`prebuild --clean` のあとも署名の設定が残る                   |
 | `LV_IOS_PUSH=0`    | プッシュ通知の entitlement（`aps-environment`）を付けない。無料の Apple ID（Personal Team）はこれを署名できないため            |
+| `LV_IOS_AUTOFILL=1` | オートフィル拡張（`targets/autofill`、仕様 §10）と、それに要る App Group・共有 Keychain を組み込む。保管庫ファイルと Keychain の項目は共有の場所に移る。**無料の Apple ID では署名できない**（AutoFill Credential Provider の権限を Apple が許さない）ので、有料の Apple Developer Program で使う。シミュレーターはどちらでも動く |
 
 ### 無料の Apple ID（Personal Team）で実機に入れる
 

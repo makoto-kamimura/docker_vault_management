@@ -284,6 +284,7 @@ App Store を通さず、自分の iPhone に Mac の Xcode から直接入れ�
 
 - 署名の有効期限は **7 日**です。期限が切れるとアプリが起動しなくなるので、7 日以内に下の手順 6 をもう一度実行して入れ直してください。**アプリを削除しなければ、保管庫のデータはそのまま残ります。**
 - プッシュ通知は使えません（`LV_IOS_PUSH=0` で通知の entitlement を外してビルドします）。PC からの解錠リクエストは、アプリを開いている間に確認されます。
+- **オートフィル（キーボード上の候補や自動入力）は使えません。** AutoFill Credential Provider の権限を、Apple は無料の Apple ID に署名させません（`LV_IOS_AUTOFILL=1` を付けると「Failed to add AutoFill Credential Provider」で止まります）。使うには有料の Apple Developer Program に入り、`LV_IOS_AUTOFILL=1` でビルドします。
 - Bundle ID は自分だけのものにします（例：`jp.<自分の名前>.uchikagi`）。
 - 鍵は iPhone の Keychain に、この端末だけで保存されます。**Apple ID（チーム）を変えると読めなくなる**ので、緊急キット（リカバリーキー）を必ず保管してください。リカバリーキーとマスターパスワードがあれば、別の端末やアプリの入れ直しでも復元できます。
 
