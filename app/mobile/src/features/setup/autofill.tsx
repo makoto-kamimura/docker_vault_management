@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Platform, View } from 'react-native';
+import { AppState, Platform, View } from 'react-native';
 import { Banner, Button, Card, Screen, Text } from '../../components';
 import { type MessageKey, t } from '../../i18n';
 import { nav } from '../../lib/nav';
@@ -27,10 +27,17 @@ export function AutofillScreen() {
   const [status, setStatus] = useState<{ supported: boolean; enabled: boolean } | null>(null);
 
   useEffect(() => {
-    core
-      .getAutofillStatus()
-      .then(setStatus)
-      .catch(() => setStatus({ supported: false, enabled: false }));
+    const load = () =>
+      core
+        .getAutofillStatus()
+        .then(setStatus)
+        .catch(() => setStatus({ supported: false, enabled: false }));
+    load();
+    // iOS 17 turns AutoFill on in the Settings app (§10.6): read the state again on return.
+    const sub = AppState.addEventListener('change', (st) => {
+      if (st === 'active') load();
+    });
+    return () => sub.remove();
   }, [core]);
 
   const os = Platform.OS === 'android' ? 'android' : 'ios';

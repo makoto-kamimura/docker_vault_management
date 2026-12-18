@@ -8,11 +8,15 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
 //   LV_APPLE_TEAM_ID  Team ID written into the Xcode project, so `prebuild --clean` keeps signing.
 //   LV_IOS_PUSH=0     Leave out the aps-environment entitlement. A free Apple ID (personal team)
 //                     cannot sign it; approvals then work by opening the app (§13.7, AC-35).
+//   LV_IOS_AUTOFILL=1 Build the AutoFill credential provider extension (targets/autofill, §10) with
+//                     the App Group and shared Keychain group it needs. A free Apple ID cannot
+//                     sign the AutoFill capability, so this is off by default; the simulator works.
 const BUNDLE_ID = readBundleId();
 // Android package names do not allow '-'; the usual mapping of such a domain is '_'.
 const ANDROID_PACKAGE = BUNDLE_ID.replace(/-/g, '_');
 const APPLE_TEAM_ID = readAppleTeamId();
 const IOS_PUSH = process.env.LV_IOS_PUSH !== '0';
+const IOS_AUTOFILL = process.env.LV_IOS_AUTOFILL === '1';
 
 function readBundleId(): string {
   const v = process.env.LV_BUNDLE_ID?.trim() || 'com.example.localvault';
@@ -51,9 +55,21 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       NSFaceIDUsageDescription: '保存したログイン情報を保護するために Face ID を使用します',
       NSCameraUsageDescription: 'PC の登録や復旧で QR コードを読み取るためにカメラを使用します',
       ITSAppUsesNonExemptEncryption: false,
+      // Read by VaultKit's SharedContainer: vault files and Keychain items go to the App Group
+      // and the shared Keychain group, where the extension can read them.
+      ...(IOS_AUTOFILL
+        ? { LVSharedAccess: true, LVAppIdentifierPrefix: '$(AppIdentifierPrefix)' }
+        : {}),
     },
-    // TODO(native wave): entitlements (autofill-credential-provider, application-groups,
-    // keychain-access-groups) once the Swift targets exist.
+    ...(IOS_AUTOFILL
+      ? {
+          entitlements: {
+            'com.apple.developer.authentication-services.autofill-credential-provider': true,
+            'com.apple.security.application-groups': [`group.${BUNDLE_ID}`],
+            'keychain-access-groups': [`$(AppIdentifierPrefix)${BUNDLE_ID}.shared`],
+          },
+        }
+      : {}),
   },
   android: {
     package: ANDROID_PACKAGE,
@@ -70,7 +86,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ],
     ['expo-notifications', { enableRemoteNotifications: IOS_PUSH }],
     ['expo-camera', { cameraPermission: 'QR コードを読み取るためにカメラを使用します' }],
-    // TODO(native wave): '@bacons/apple-targets',
+    // targets/autofill (§10.1). Only with LV_IOS_AUTOFILL=1: otherwise the target is not generated.
+    ...(IOS_AUTOFILL ? ['@bacons/apple-targets'] : []),
     // TODO(native wave): './plugins/with-psl',
     // TODO(native wave): './plugins/with-network-security-config',
     // TODO(native wave): './plugins/with-ios-privacy-cover',
