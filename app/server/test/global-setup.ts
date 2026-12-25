@@ -11,7 +11,7 @@ declare module 'vitest' {
 
 // One Postgres container for the whole run; every test file gets its own database from it.
 export default async function setup(project: TestProject) {
-  container = await new PostgreSqlContainer('postgres:16').start();
+  container = await new PostgreSqlContainer('postgres:16.16-trixie').start();
   project.provide('pgAdminUrl', container.getConnectionUri());
   return async () => {
     await container?.stop();

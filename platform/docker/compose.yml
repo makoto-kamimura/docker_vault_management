@@ -18,7 +18,7 @@ services:
   db:
     logging: *logging
     <<: *hardened
-    image: postgres:16
+    image: postgres:16.16-trixie
     # initdb が chown/gosu を使うため必要最小限だけ戻す
     cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
     environment:
@@ -71,7 +71,7 @@ services:
   caddy:
     logging: *logging
     <<: *hardened
-    image: caddy:2
+    image: caddy:2.11.9
     cap_add: [NET_BIND_SERVICE]
     depends_on:
       app:
@@ -91,7 +91,7 @@ services:
   backup:
     logging: *logging
     <<: *hardened
-    image: postgres:16
+    image: postgres:16.16-trixie
     entrypoint: ["/bin/bash", "/backup/backup.sh"]
     user: "${LV_UID:-65532}:${LV_GID:-65532}"
     read_only: true

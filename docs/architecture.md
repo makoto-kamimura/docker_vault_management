@@ -191,7 +191,7 @@ sequenceDiagram
 |---|---|---|---|---|
 | 単体（TypeScript） | `protocol`、`core`、`vault-engine`、`design-tokens`、拡張、スマホ | 各パッケージの `test/`（vitest） | `pnpm test`（全体） | 実装済み |
 | 暗号ベクタ | 共通の KDF、AES-GCM、ECDH、ECDSA 検証、Seal、署名対象文字列、復旧コード、`.lvbackup` | `app/packages/crypto-vectors/vectors/*.json`。`test/vectors.test.ts`（WebCrypto と noble）、`test/independent.test.ts`（`node:crypto` で再計算） | `pnpm --filter @localvault/crypto-vectors test` | 参照実装（core）は実装済み。ネイティブ（XCTest、JUnit）は M4 / M5 で追加 |
-| サーバー統合 | API、認証、レート制限、ローテーション、復旧、マイグレーション | `app/server/test/`。Testcontainers（`postgres:16`） | `pnpm --filter @localvault/server test`（Docker が必要） | 実装済み |
+| サーバー統合 | API、認証、レート制限、ローテーション、復旧、マイグレーション | `app/server/test/`。Testcontainers（`postgres:16.16-trixie`） | `pnpm --filter @localvault/server test`（Docker が必要） | 実装済み |
 | E2E | 復元、同期、PC 連携、端末の解除、認証情報、復旧コード、悪意あるサーバー、ゼロ知識（平文が DB に現れないことの検査） | `app/server/e2e/scenario1〜9`。実サーバーをプロセス内で起動し、仮想のスマホ（vault-engine）と仮想の PC（core の部品）で動かす | `pnpm --filter @localvault/server test:e2e`（Docker が必要） | 実装済み |
 | 静的検査 | 型、Biome、禁止された通信 SDK、拡張のマニフェスト | 各パッケージの `typecheck`、`pnpm lint`、`pnpm check:deps`、拡張の `check:manifest` | `pnpm typecheck`、`pnpm lint`、`pnpm check:deps` | 実装済み |
 | 手動（実機） | 下記の一覧 | — | 人が行う | 未実施 |

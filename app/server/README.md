@@ -12,7 +12,7 @@ pnpm --filter @localvault/server dev                         # tsx watch。先�
 pnpm --filter @localvault/server exec tsx src/cli.ts migrate
 ```
 
-テストは Testcontainers（`postgres:16`）を使うので Docker が必要。DB は 1 コンテナで、テストファイルごとに別のデータベースを作る。
+テストは Testcontainers（`postgres:16.16-trixie`）を使うので Docker が必要。DB は 1 コンテナで、テストファイルごとに別のデータベースを作る。
 
 ```sh
 pnpm --filter @localvault/server typecheck

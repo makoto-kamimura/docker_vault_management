@@ -1,5 +1,5 @@
 #!/bin/bash
-# LocalVault 日次バックアップ（postgres:16 イメージ上で動かす。cron は不要）。
+# LocalVault 日次バックアップ（postgres:16.16-trixie イメージ上で動かす。cron は不要）。
 #   BACKUP_HOUR_UTC  実行時刻（UTC の時、既定 18）
 #   BACKUP_KEEP_DAYS 保持日数（既定 14）
 #   BACKUP_ON_START  1 なら起動直後に一度実行

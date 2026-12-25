@@ -1915,14 +1915,14 @@ services:
     depends_on: [db]
     restart: unless-stopped
   db:
-    image: postgres:16
+    image: postgres:16.16-trixie
     volumes: [pgdata:/var/lib/postgresql/data]
     environment:
       POSTGRES_PASSWORD_FILE: /run/secrets/db_password
     secrets: [db_password]
     restart: unless-stopped
   caddy:
-    image: caddy:2
+    image: caddy:2.11.9
     ports: ["443:443", "80:80"]
     volumes: [./Caddyfile:/etc/caddy/Caddyfile, caddy_data:/data]
     restart: unless-stopped
