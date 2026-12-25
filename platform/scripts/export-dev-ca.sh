@@ -6,7 +6,7 @@ set -euo pipefail
 case "${1:-}" in -h|--help) sed -n '2,3p' "$0"; exit 0;; esac
 OUT="$PLATFORM_DIR/secrets/dev-root-ca.crt"
 mkdir -p "$PLATFORM_DIR/secrets"
-docker run --rm -v localvault-dev-caddy-data:/data:ro caddy:2 \
+docker run --rm -v localvault-dev-caddy-data:/data:ro caddy:2.11.9 \
   cat /data/caddy/pki/authorities/local/root.crt > "$OUT" \
   || { rm -f "$OUT"; echo "取得できません。先に開発スタックを起動し、https://localhost:8443 へ一度アクセスしてください。" >&2; exit 1; }
 echo "書き出しました: $OUT"

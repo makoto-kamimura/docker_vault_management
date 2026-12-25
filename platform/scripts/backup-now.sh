@@ -15,7 +15,7 @@ else
     -v "$tmp/pw:/run/secrets/db_password:ro" \
     -v "$PLATFORM_DIR/docker/backup/backup.sh:/backup/backup.sh:ro" \
     -v "$PLATFORM_DIR/backups:/backups" \
-    -e BACKUP_ONCE=1 --entrypoint /bin/bash postgres:16 /backup/backup.sh
+    -e BACKUP_ONCE=1 --entrypoint /bin/bash postgres:16.16-trixie /backup/backup.sh
   rm -rf "$tmp"
 fi
 ls -1t "$PLATFORM_DIR/backups" | head -1
