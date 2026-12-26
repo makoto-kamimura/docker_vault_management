@@ -129,12 +129,6 @@ export function loadVaultCore(): Promise<VaultCoreHandle> {
   return handlePromise;
 }
 
-/** Synchronous access after `loadVaultCore()` resolved (throws before that). */
-export function getVaultCore(): VaultCore {
-  if (!current) throw new Error('VaultCore accessed before loadVaultCore() resolved');
-  return current.core;
-}
-
 export function getVaultCoreHandle(): VaultCoreHandle {
   if (!current) throw new Error('VaultCore accessed before loadVaultCore() resolved');
   return current;

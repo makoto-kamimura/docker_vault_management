@@ -23,7 +23,3 @@ export function validateAccountName(name: string): AccountNameResult {
 export function normalizeAccountName(input: string): AccountNameResult {
   return validateAccountName(input.normalize('NFKC').toLowerCase());
 }
-
-export function isValidAccountName(name: string): boolean {
-  return validateAccountName(name).ok;
-}

@@ -127,8 +127,6 @@ export const unlockRequestPayloadSchema = z.strictObject({
 });
 export type UnlockRequestPayload = z.infer<typeof unlockRequestPayloadSchema>;
 
-export const adminAuthDeviceSchema = deviceRegistrationSchema;
-
 export const deviceListItemSchema = z.strictObject({
   deviceId: uuidSchema,
   type: deviceTypeSchema,
