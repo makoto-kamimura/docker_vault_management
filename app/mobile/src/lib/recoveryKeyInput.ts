@@ -1,6 +1,5 @@
 // Recovery key typing helpers (spec §5.5). Display: LV2-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX.
 // Input: case-insensitive, hyphens/spaces ignored, I/L read as 1, O read as 0.
-import { RECOVERY_KEY_REGEX } from '@localvault/protocol';
 
 const BODY_CHARS = 28;
 const CROCKFORD = /^[0-9A-HJKMNP-TV-Z]$/;
@@ -28,11 +27,6 @@ export function formatRecoveryKeyInput(raw: string): string {
 
 export function isRecoveryKeyComplete(raw: string): boolean {
   return normalizeRecoveryKeyChars(raw).length === BODY_CHARS;
-}
-
-/** True only for the canonical display form (as produced by VaultCore). */
-export function isCanonicalRecoveryKey(text: string): boolean {
-  return RECOVERY_KEY_REGEX.test(text);
 }
 
 /** Last N data characters of a canonical key, for the "did you write it down" check (FR-03). */

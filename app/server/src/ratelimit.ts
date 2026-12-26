@@ -1,4 +1,4 @@
-import { RATE_LIMITS, type RateLimit, type RateLimitKey } from '@localvault/protocol';
+import { RATE_LIMITS, type RateLimit } from '@localvault/protocol';
 
 export type HitResult = { ok: true } | { ok: false; retryAfterSec: number };
 
@@ -43,9 +43,6 @@ export class RateLimiter {
     return this.buckets.size;
   }
 }
-
-/** Values a limit can be keyed by. `undefined` means "not available at this stage". */
-export type LimitSubjects = Partial<Record<RateLimitKey, string | undefined>>;
 
 /** The limits of the protocol table that apply to a route (plus the global per-token one). */
 export function limitsFor(routeName: string): readonly RateLimit[] {

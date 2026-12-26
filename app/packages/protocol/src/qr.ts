@@ -58,10 +58,6 @@ export function parseServerUrl(input: string, opts: ServerUrlOptions = {}): Serv
   return { ok: true, origin: `${scheme}://${hostPort}` };
 }
 
-export function isValidServerUrl(input: string, opts: ServerUrlOptions = {}): boolean {
-  return parseServerUrl(input, opts).ok;
-}
-
 // ---------------------------------------------------------------- QR codecs
 
 export class QrParseError extends Error {

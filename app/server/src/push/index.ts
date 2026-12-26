@@ -9,11 +9,6 @@ import type { PushOptions, PushOutcome, PushSender, PushTarget } from './types';
 
 export type { PushOptions, PushOutcome, PushSender, PushTarget } from './types';
 
-/** Used when neither APNs nor FCM is configured. */
-export const noopPushSender: PushSender = {
-  send: async () => 'skipped',
-};
-
 export function createPushSender(
   config: Config,
   clock: Clock,

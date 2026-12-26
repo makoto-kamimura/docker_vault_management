@@ -8,7 +8,6 @@ import { describe, expect, it } from 'vitest';
 import { constantTimeEqual } from '../src/lib/constantTime';
 import {
   formatRecoveryKeyInput,
-  isCanonicalRecoveryKey,
   isRecoveryKeyComplete,
   normalizeTailInput,
   recoveryKeyTail,
@@ -33,7 +32,6 @@ describe('recovery key input formatting', () => {
   it('round-trips a generated key and detects typos via the check characters', async () => {
     const p = defaultProvider();
     const key = await formatRecoveryKey(p, await generateRecoveryKeyBytes(p));
-    expect(isCanonicalRecoveryKey(key)).toBe(true);
     expect(formatRecoveryKeyInput(key.toLowerCase().replace(/-/g, ' '))).toBe(key);
     await expect(parseRecoveryKey(p, formatRecoveryKeyInput(key))).resolves.toBeInstanceOf(
       Uint8Array,
