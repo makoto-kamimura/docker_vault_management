@@ -25,7 +25,6 @@ const useStyles = makeStyles((th) => ({
     justifyContent: 'center',
   },
   pointText: { flex: 1, gap: th.space[1] },
-  hint: { textAlign: 'center' },
 }));
 
 export function WelcomeScreen() {

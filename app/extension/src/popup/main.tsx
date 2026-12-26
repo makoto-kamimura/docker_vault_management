@@ -2,8 +2,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { errorMessage, ja } from '../i18n/ja';
 import '../styles/page.css';
+import { call } from '../messaging';
 import { pageThemeCss } from '../styles/tokens';
-import { call, type Status, themeStyle } from './api';
+import { type Status, themeStyle } from './api';
 
 themeStyle(pageThemeCss);
 

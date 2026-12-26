@@ -30,6 +30,7 @@ import { isRecoveryKeyComplete } from '../../lib/recoveryKeyInput';
 import { isLastApprover } from '../devices/flows';
 import { useSession } from '../session/SessionProvider';
 import { useAction } from '../settings/useAction';
+import { type KitData, KitView } from '../setup/KitView';
 import {
   accountNameMatches,
   changeMasterPasswordFlow,
@@ -39,7 +40,6 @@ import {
   resetMasterPasswordFlow,
   signOutFlow,
 } from './flows';
-import { type KitData, KitView } from './KitView';
 
 type Mode = 'menu' | 'password' | 'regenerate' | 'forgot' | 'kit' | 'signout' | 'delete';
 
