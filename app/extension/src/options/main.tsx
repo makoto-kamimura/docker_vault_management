@@ -2,7 +2,8 @@ import qrcode from 'qrcode-generator';
 import { useCallback, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { errorMessage, ja } from '../i18n/ja';
-import { call, type Status, themeStyle } from '../popup/api';
+import { call } from '../messaging';
+import { type Status, themeStyle } from '../popup/api';
 import '../styles/page.css';
 import { pageThemeCss } from '../styles/tokens';
 

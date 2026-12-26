@@ -38,6 +38,18 @@ function pushTo(
   deps.tasks.run(notifyApprovers(deps.db, deps.push, deps.log, accountId, payload, { ttlSec }));
 }
 
+/** A claim of the account, with its effective status. */
+async function claimOf(trx: Tx, accountId: string, claimId: string, now: Date) {
+  const claim = await trx
+    .selectFrom('recovery_claims')
+    .selectAll()
+    .where('id', '=', claimId)
+    .where('account_id', '=', accountId)
+    .executeTakeFirst();
+  if (!claim) return fail('E_NOT_FOUND', 'claim not found');
+  return { claim, status: effectiveStatus(claim.status, claim.available_at, now) };
+}
+
 export function registerRecoveryRoutes(r: Registrar): void {
   r.handle('getRecoveryCode', async ({ deps, auth }) => {
     const row = await deps.db
@@ -296,14 +308,7 @@ export function registerRecoveryRoutes(r: Registrar): void {
   r.handle('cancelRecoveryClaim', async ({ deps, now, auth, params }) => {
     await deps.db.transaction().execute(async (trx) => {
       const acc = await lockAccount(trx, auth.device.accountId);
-      const c = await trx
-        .selectFrom('recovery_claims')
-        .selectAll()
-        .where('id', '=', params.id)
-        .where('account_id', '=', acc.id)
-        .executeTakeFirst();
-      if (!c) fail('E_NOT_FOUND', 'claim not found');
-      const st = effectiveStatus(c.status, c.available_at, now);
+      const { status: st } = await claimOf(trx, acc.id, params.id, now);
       if (st !== 'waiting' && st !== 'disputed') fail('E_ALREADY_HANDLED', 'claim is closed');
       await invalidateRecoveryCode(trx, acc.id); // cancels this and every other open claim
       await writeAudit(trx, acc.id, auth.device.id, 'rc_canceled', now);
@@ -314,14 +319,7 @@ export function registerRecoveryRoutes(r: Registrar): void {
   r.handle('approveRecoveryClaimNow', async ({ deps, now, auth, params }) => {
     await deps.db.transaction().execute(async (trx) => {
       const acc = await lockAccount(trx, auth.device.accountId);
-      const c = await trx
-        .selectFrom('recovery_claims')
-        .selectAll()
-        .where('id', '=', params.id)
-        .where('account_id', '=', acc.id)
-        .executeTakeFirst();
-      if (!c) fail('E_NOT_FOUND', 'claim not found');
-      const st = effectiveStatus(c.status, c.available_at, now);
+      const { claim: c, status: st } = await claimOf(trx, acc.id, params.id, now);
       if (st === 'disputed') fail('E_RC_FROZEN', 'recovery code is frozen');
       if (st !== 'waiting') fail('E_CLAIM_CLOSED', 'claim is closed');
       if (c.available_at.getTime() > now.getTime()) {

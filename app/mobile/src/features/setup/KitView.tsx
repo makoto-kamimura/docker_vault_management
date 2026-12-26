@@ -17,9 +17,10 @@ import { haptics } from '../../lib/haptics';
 import { normalizeTailInput, recoveryKeyTail } from '../../lib/recoveryKeyInput';
 import { setScreenCaptureProtected } from '../../native/privacy';
 import { makeStyles } from '../../theme';
-import { printKit, shareKitPdf } from '../setup/kitPdf';
+import { printKit, shareKitPdf } from './kitPdf';
 
 const useStyles = makeStyles((th) => ({
+  keyBox: { gap: th.space[3], alignItems: 'center' },
   groups: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: th.space[2] },
   group: {
     paddingHorizontal: th.space[3],
@@ -28,18 +29,23 @@ const useStyles = makeStyles((th) => ({
     backgroundColor: th.color.bgSunken,
   },
   row: { flexDirection: 'row', gap: th.space[3] },
+  grow: { flex: 1 },
 }));
 
 export type KitData = { serverUrl: string; accountName: string; recoveryKey: string };
 
-/** Emergency kit display for FR-102/103 (the W3 setup helpers for PDF/print are reused). */
+/** Emergency kit display, used by the first setup and by the new keys of FR-102/103. */
 export function KitView({
   kit,
   title,
+  showKeyLabel = false,
+  doneTestID = 'kit-done',
   onDone,
 }: {
   kit: KitData;
   title: string;
+  showKeyLabel?: boolean;
+  doneTestID?: string;
   onDone: () => void;
 }) {
   const s = useStyles();
@@ -55,6 +61,8 @@ export function KitView({
 
   const typed = normalizeTailInput(tail);
   const tailOk = typed.length === 4 && constantTimeEqual(typed, recoveryKeyTail(kit.recoveryKey));
+  const groups = kit.recoveryKey.split('-');
+
   const doExport = async (kind: 'pdf' | 'print') => {
     setBusy(kind);
     try {
@@ -73,7 +81,7 @@ export function KitView({
       subtitle={t('setup.kit.lead')}
       footer={
         <Button
-          testID="kit-done"
+          testID={doneTestID}
           label={t('setup.kit.continue')}
           disabled={!(tailOk && consent)}
           onPress={() => {
@@ -85,32 +93,41 @@ export function KitView({
     >
       <Card>
         <View
-          style={s.groups}
+          style={s.keyBox}
           accessible
-          accessibilityLabel={`${t('setup.kit.keyLabel')} ${kit.recoveryKey.split('-').join(' ')}`}
+          accessibilityLabel={`${t('setup.kit.keyLabel')} ${groups.join(' ')}`}
         >
-          {kit.recoveryKey.split('-').map((g, i) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: positional groups
-            <View key={i} style={s.group}>
-              <Text variant="mono" style={{ fontSize: 17 }}>
-                {g}
-              </Text>
-            </View>
-          ))}
+          {showKeyLabel ? (
+            <Text variant="footnote" tone="secondary" weight="medium">
+              {t('setup.kit.keyLabel')}
+            </Text>
+          ) : null}
+          <View style={s.groups}>
+            {groups.map((g, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: positional groups
+              <View key={i} style={s.group}>
+                <Text variant="mono" style={{ fontSize: 17 }}>
+                  {g}
+                </Text>
+              </View>
+            ))}
+          </View>
         </View>
       </Card>
       <Banner kind="warning" message={t('setup.kit.warning')} />
       <View style={s.row}>
-        <View style={{ flex: 1 }}>
+        <View style={s.grow}>
           <Button
+            testID="kit-pdf"
             variant="secondary"
             label={t('setup.kit.savePdf')}
             loading={busy === 'pdf'}
             onPress={() => doExport('pdf')}
           />
         </View>
-        <View style={{ flex: 1 }}>
+        <View style={s.grow}>
           <Button
+            testID="kit-print"
             variant="secondary"
             label={t('setup.kit.print')}
             loading={busy === 'print'}
@@ -132,7 +149,12 @@ export function KitView({
         maxLength={7}
       />
       <Section>
-        <ConsentRow title={t('setup.kit.consent')} value={consent} onValueChange={setConsent} />
+        <ConsentRow
+          testID="kit-consent"
+          title={t('setup.kit.consent')}
+          value={consent}
+          onValueChange={setConsent}
+        />
       </Section>
     </Screen>
   );

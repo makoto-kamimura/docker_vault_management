@@ -1,20 +1,10 @@
 // Content script: detection, icon, candidate list, unlock panel, fill. Never fills on page load.
 import { ja } from '../i18n/ja';
+import { call } from '../messaging';
 import { collectShadowRoots, type FormTarget, findForms } from './detect';
 import { fillFields } from './fill';
 import { Overlay, type PanelItem } from './ui';
 import { isVisible } from './visibility';
-
-type Reply<T> = { ok: true; data: T } | { ok: false; error: { code: string; message: string } };
-
-async function send<T>(message: unknown): Promise<Reply<T>> {
-  try {
-    const r = (await chrome.runtime.sendMessage(message)) as Reply<T> | undefined;
-    return r ?? { ok: false, error: { code: 'E_INTERNAL', message: '' } };
-  } catch {
-    return { ok: false, error: { code: 'E_INTERNAL', message: '' } };
-  }
-}
 
 type Candidates =
   | { kind: 'locked'; paired: boolean }
@@ -60,7 +50,7 @@ export function startContent(): void {
         : target.kind === 'password-step' || !usernameVisible
           ? 'password'
           : 'both';
-    const res = await send<{ username?: string; password?: string }>({
+    const res = await call<{ username?: string; password?: string }>({
       type: 'fill',
       id,
       fields,
@@ -83,7 +73,7 @@ export function startContent(): void {
 
   function startUnlock(target: FormTarget) {
     void (async () => {
-      const s = await send<{ code: string; expiresAt: number }>({ type: 'unlock-start' });
+      const s = await call<{ code: string; expiresAt: number }>({ type: 'unlock-start' });
       if (!s.ok) {
         overlay.show(target.anchor, { kind: 'message', text: ja.content.unlockFailed });
         return;
@@ -93,14 +83,14 @@ export function startContent(): void {
         code: s.data.code,
         expiresAt: s.data.expiresAt,
         onCancel: () => {
-          void send({ type: 'unlock-cancel' });
+          void call({ type: 'unlock-cancel' });
           overlay.closePanel(true);
         },
       });
       stopPolling();
       pollTimer = window.setInterval(() => {
         void (async () => {
-          const p = await send<UnlockPoll>({ type: 'unlock-poll' });
+          const p = await call<UnlockPoll>({ type: 'unlock-poll' });
           if (!p.ok) return;
           if (p.data.state === 'unlocked') {
             stopPolling();
@@ -115,7 +105,7 @@ export function startContent(): void {
   }
 
   async function openPanel(target: FormTarget) {
-    const c = await send<Candidates>({ type: 'candidates' });
+    const c = await call<Candidates>({ type: 'candidates' });
     if (!c.ok) {
       overlay.show(target.anchor, { kind: 'message', text: ja.content.unlockFailed });
       return;
@@ -145,7 +135,7 @@ export function startContent(): void {
             placeholder: ja.content.searchPlaceholder,
             emptyText: ja.popup.noMatches,
             onQuery: async (q) => {
-              const r = await send<PanelItem[]>({ type: 'search-insecure', query: q });
+              const r = await call<PanelItem[]>({ type: 'search-insecure', query: q });
               return r.ok ? r.data : [];
             },
             onPick: (id) => void pick(target, id, true),
@@ -218,5 +208,5 @@ export function startContent(): void {
   scan();
 
   // Registers the top frame's browser-reported origin for the popup (the worker uses sender.origin).
-  if (window.top === window) void send({ type: 'hello' });
+  if (window.top === window) void call({ type: 'hello' });
 }

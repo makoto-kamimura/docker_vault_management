@@ -1,16 +1,3 @@
-export type Reply<T> =
-  | { ok: true; data: T }
-  | { ok: false; error: { code: string; message: string; details?: Record<string, unknown> } };
-
-export async function call<T>(message: unknown): Promise<Reply<T>> {
-  try {
-    const r = (await chrome.runtime.sendMessage(message)) as Reply<T> | undefined;
-    return r ?? { ok: false, error: { code: 'E_INTERNAL', message: '' } };
-  } catch {
-    return { ok: false, error: { code: 'E_INTERNAL', message: '' } };
-  }
-}
-
 export type Status = {
   paired: boolean;
   serverUrl: string | null;
